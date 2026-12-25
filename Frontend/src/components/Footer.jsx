@@ -1,0 +1,14 @@
+import { Link } from 'react-router-dom'
+import { ArrowUpRight, Home, Mail, Phone } from 'lucide-react'
+
+export default function Footer() {
+  return <footer className="border-t border-stone-200 bg-stone-50">
+    <div className="container-x grid gap-10 py-12 sm:py-14 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+      <div><Link to="/" aria-label="Estately home" className="inline-flex items-center gap-2.5"><span className="grid h-9 w-9 place-items-center rounded-xl bg-forest-600 text-white"><Home size={17}/></span><span className="font-display text-xl font-bold tracking-tight text-stone-900">Estately<span className="text-brass-600">.</span></span></Link><p className="mt-4 max-w-xs text-sm leading-6 text-stone-600">A more considered way to discover a place to call home.</p><Link to="/contact" className="mt-4 inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-stone-800 transition hover:text-forest-700">Get in touch<ArrowUpRight size={15}/></Link></div>
+      <nav aria-label="Explore properties" className="flex flex-col items-start gap-2"><h2 className="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-stone-500">Explore</h2><Link to="/properties?purpose=Buy" className="min-h-8 text-sm text-stone-700 hover:text-forest-700">Homes to buy</Link><Link to="/properties?purpose=Rent" className="min-h-8 text-sm text-stone-700 hover:text-forest-700">Homes to rent</Link><Link to="/properties?featured=true" className="min-h-8 text-sm text-stone-700 hover:text-forest-700">Featured properties</Link></nav>
+      <nav aria-label="Your account" className="flex flex-col items-start gap-2"><h2 className="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-stone-500">Your account</h2><Link to="/dashboard" className="min-h-8 text-sm text-stone-700 hover:text-forest-700">Dashboard</Link><Link to="/login" className="min-h-8 text-sm text-stone-700 hover:text-forest-700">Sign in</Link><Link to="/submit" className="min-h-8 text-sm text-stone-700 hover:text-forest-700">List a property</Link></nav>
+      <div><h2 className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-stone-500">Get in touch</h2><Link to="/contact" className="mb-2 inline-flex min-h-8 items-center text-sm font-medium text-stone-700 hover:text-forest-700">Contact our team</Link><a href="mailto:henilprajapati750@gmail.com" className="flex min-h-8 items-center gap-2 text-sm text-stone-600 hover:text-forest-700"><Mail size={14}/>henilprajapati750@gmail.com</a><a href="tel:+919824108995" className="flex min-h-8 items-center gap-2 text-sm text-stone-600 hover:text-forest-700"><Phone size={14}/>+91 98241 08995</a></div>
+    </div>
+    <div className="border-t border-stone-200"><div className="container-x flex flex-col gap-2 py-4 text-xs text-stone-500 sm:flex-row sm:items-center sm:justify-between"><p>© {new Date().getFullYear()} Estately. All rights reserved.</p><p>Made for finding a place that feels like yours.</p></div></div>
+  </footer>
+}
