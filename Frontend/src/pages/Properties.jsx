@@ -8,9 +8,10 @@ import PropertyCard from '../components/PropertyCard'
 import PropertyMap from '../components/PropertyMap'
 import Reveal from '../components/Reveal'
 
+const SEARCH_HISTORY_KEYS = new Set(['purpose', 'city', 'area', 'type', 'beds', 'baths', 'minPrice', 'maxPrice', 'minArea', 'maxArea', 'amenity', 'nearby', 'featured', 'q'])
 
 export default function PropertiesPage() {
-  const { user, searchProperties, propertiesLoading, propertiesError, reloadProperties, saveSearch, comparisonIds, clearComparison, preferences } = useApp()
+  const { user, searchProperties, recordRecommendationSearch, propertiesLoading, propertiesError, reloadProperties, saveSearch, comparisonIds, clearComparison, preferences } = useApp()
   const [sp, setSp] = useSearchParams()
   const [result, setResult] = useState({ properties: [], total: 0, pages: 0 })
   const [mapView, setMapView] = useState(false)
@@ -39,9 +40,15 @@ export default function PropertiesPage() {
     let active = true
     setSearching(true)
     setSearchError('')
-    const timer = setTimeout(() => searchProperties(params).then((data) => { if (active) setResult(data) }).catch((error) => { if (active) setSearchError(error.message) }).finally(() => { if (active) setSearching(false) }), 180)
+    const timer = setTimeout(() => searchProperties(params).then((data) => {
+      if (active) setResult(data)
+      if (active && user) {
+        const criteria = Object.fromEntries([...params.entries()].filter(([key]) => SEARCH_HISTORY_KEYS.has(key)))
+        if (Object.keys(criteria).length) recordRecommendationSearch(criteria)
+      }
+    }).catch((error) => { if (active) setSearchError(error.message) }).finally(() => { if (active) setSearching(false) }), 180)
     return () => { active = false; clearTimeout(timer) }
-  }, [sp, searchProperties])
+  }, [sp, searchProperties, recordRecommendationSearch, user])
   const filterKeys=['purpose','city','area','type','beds','baths','minPrice','maxPrice','minArea','maxArea','amenity','nearby','featured','budget','q']
   const activeFilterCount=filterKeys.filter((key)=>g(key)).length
   const formatNumber = (value) => Number(value).toLocaleString('en-IN')

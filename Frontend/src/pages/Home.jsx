@@ -72,10 +72,11 @@ function LoadingCards() {
 }
 
 export default function HomePage() {
-  const { propertyTotal, propertiesLoading, searchProperties } = useApp()
+  const { user, propertyTotal, propertiesLoading, searchProperties, getRecommendations } = useApp()
   const navigate = useNavigate()
   const [search, setSearch] = useState({ purpose: 'Buy', city: '', type: '', budget: '', sort: 'popular', q: '' })
   const [featured, setFeatured] = useState({ properties: [], loading: true, error: false })
+  const [recommendations, setRecommendations] = useState({ properties: [], loading: false })
   const [suggestions, setSuggestions] = useState({ properties: [], loading: false, open: false, error: false })
   const [activeSuggestion, setActiveSuggestion] = useState(-1)
 
@@ -89,6 +90,21 @@ export default function HomePage() {
     })
     return () => { current = false }
   }, [searchProperties])
+
+  useEffect(() => {
+    if (!user) {
+      setRecommendations({ properties: [], loading: false })
+      return undefined
+    }
+    let current = true
+    setRecommendations((state) => ({ ...state, loading: true }))
+    getRecommendations({ limit: 8 }).then((data) => {
+      if (current) setRecommendations({ properties: data.properties, loading: false })
+    }).catch(() => {
+      if (current) setRecommendations({ properties: [], loading: false })
+    })
+    return () => { current = false }
+  }, [user?.id, getRecommendations])
 
   useEffect(() => {
     const term = search.q.trim()
@@ -142,6 +158,8 @@ export default function HomePage() {
       setSuggestions((current) => ({ ...current, open: false }))
     }
   }
+
+  const hasPersonalizedRecommendations = recommendations.properties.some((property) => property.recommendation_reason !== 'Popular and recently listed')
 
   return <>
     {/* 1. Primary task: start a property search. */}
@@ -205,6 +223,11 @@ export default function HomePage() {
       <SectionHeading id="featured-heading" eyebrow="A few places to begin" title="Featured properties" description="A selection of available homes that stood out." action={<Link to="/properties?featured=true" className="group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-stone-700 hover:text-forest-700">Explore featured<span className="grid h-8 w-8 place-items-center rounded-full border border-stone-200 transition group-hover:translate-x-0.5 group-hover:border-forest-300"><ArrowUpRight size={16}/></span></Link>} />
       {featured.loading ? <LoadingCards /> : featured.properties.length ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{featured.properties.map((property,index)=><Reveal as="article" key={property.id} delay={index*85}><PropertyCard p={property}/></Reveal>)}</div> : <div className="rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-10 text-center"><Sparkles className="mx-auto text-forest-600" size={22}/><p className="mt-3 font-semibold">{featured.error ? 'Featured homes are temporarily unavailable' : 'New favourites are on the way'}</p><p className="mt-1 text-sm text-stone-500">{featured.error ? 'Browse all available properties while we reconnect.' : 'Browse all available properties to find a place that feels right.'}</p><Link to="/properties" className="btn-ghost mt-4">Explore properties<ArrowRight size={15}/></Link></div>}
     </Reveal>
+
+    {user && recommendations.properties.length > 0 && <Reveal as="section" className="container-x pb-16 sm:pb-20" aria-labelledby="recommendations-heading">
+      <SectionHeading id="recommendations-heading" eyebrow={hasPersonalizedRecommendations ? 'Picked around your interests' : 'A place to begin'} title={hasPersonalizedRecommendations ? 'Homes for you' : 'Popular homes'} description={hasPersonalizedRecommendations ? 'Based on your recent searches, saved homes and the properties you spent time viewing.' : 'As you search and explore, this selection will start reflecting what you like.'} action={<Link to="/for-you" className="group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-stone-700 hover:text-forest-700">See all recommendations <ArrowRight size={15} className="transition group-hover:translate-x-1"/></Link>} />
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{recommendations.properties.slice(0, 4).map((property, index) => <Reveal as="article" key={property.id} delay={index * 70}><PropertyCard p={property}/><p className="mt-2 px-1 text-xs text-stone-500">{property.recommendation_reason}</p></Reveal>)}</div>
+    </Reveal>}
 
     {/* 3. City cards are direct, shareable city searches. */}
     <Reveal as="section" className="border-y border-stone-200/80 bg-white py-16 sm:py-20" aria-labelledby="cities-heading">

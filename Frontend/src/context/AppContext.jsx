@@ -161,6 +161,24 @@ export function AppProvider({ children }) {
   }, [])
 
   const getProperty = useCallback(async (id) => normalizeProperty(await api(`/api/properties/${id}`)), [])
+  const getRecommendations = useCallback(async ({ page = 1, limit = 12 } = {}) => {
+    const params = new URLSearchParams({ page: String(page), limit: String(limit) })
+    const data = await api(`/api/recommendations?${params}`)
+    return { ...data, properties: (data.recommendations || []).map(normalizeProperty) }
+  }, [])
+  const recordRecommendationSearch = useCallback(async (criteria) => {
+    try { await api('/api/recommendations/searches', { method: 'POST', body: JSON.stringify({ criteria }) }) }
+    catch { /* Search activity is best-effort and must never interrupt browsing. */ }
+  }, [])
+  const recordPropertyView = useCallback(async (propertyId, durationSeconds) => {
+    try {
+      await api('/api/recommendations/views', {
+        method: 'POST',
+        body: JSON.stringify({ propertyId, durationSeconds }),
+        keepalive: true,
+      })
+    } catch { /* Viewing activity is best-effort and must never interrupt browsing. */ }
+  }, [])
 
   const login = async (u, token) => {
     if (token) localStorage.setItem('token', token)
@@ -409,6 +427,9 @@ export function AppProvider({ children }) {
     reloadProperties,
     searchProperties,
     getProperty,
+    getRecommendations,
+    recordRecommendationSearch,
+    recordPropertyView,
     login,
     logout,
     toggleSave,

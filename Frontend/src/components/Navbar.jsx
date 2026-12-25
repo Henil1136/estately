@@ -14,6 +14,7 @@ export default function Navbar() {
     <NavLink to="/" end className={({isActive})=>linkClass(isActive)} onClick={close}>Home</NavLink>
     <Link to="/properties?purpose=Buy" aria-current={location.pathname==='/properties'&&new URLSearchParams(location.search).get('purpose')==='Buy'?'page':undefined} className={linkClass(location.pathname==='/properties'&&new URLSearchParams(location.search).get('purpose')==='Buy')} onClick={close}>Buy</Link>
     <Link to="/properties?purpose=Rent" aria-current={location.pathname==='/properties'&&new URLSearchParams(location.search).get('purpose')==='Rent'?'page':undefined} className={linkClass(location.pathname==='/properties'&&new URLSearchParams(location.search).get('purpose')==='Rent')} onClick={close}>Rent</Link>
+    <NavLink to="/for-you" className={({isActive})=>linkClass(isActive)} onClick={close}>For you</NavLink>
     <NavLink to="/compare" className={({isActive})=>linkClass(isActive)} onClick={close}>Compare{comparisonIds.length>0&&<span className="ml-1.5 grid min-w-5 place-items-center rounded-full bg-forest-100 px-1 text-[10px] text-forest-800">{comparisonIds.length}</span>}</NavLink>
     <NavLink to="/ai-finder" className={({isActive})=>linkClass(isActive)} onClick={close}><Sparkles size={14} className="mr-1.5"/>AI Finder</NavLink>
     <NavLink to="/contact" className={({isActive})=>linkClass(isActive)} onClick={close}>Contact</NavLink>

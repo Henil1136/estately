@@ -7,7 +7,7 @@ import PropertyMap from '../components/PropertyMap'
 
 export default function PropertyDetail() {
   const { id } = useParams()
-  const { properties, mine, user, saved, toggleSave, addViewing, getProperty, createEnquiry, sendMessage, reportProperty, recordContact } = useApp()
+  const { properties, mine, user, saved, toggleSave, addViewing, getProperty, createEnquiry, sendMessage, reportProperty, recordContact, recordPropertyView } = useApp()
   const [loaded, setLoaded] = useState(null)
   const [loading, setLoading] = useState(false)
   const p = [...properties, ...mine].find((x) => String(x.id || x._id) === id) || (String(loaded?.id) === id ? loaded : null)
@@ -31,6 +31,24 @@ export default function PropertyDetail() {
     getProperty(id).then((item) => { if (active) setLoaded(item) }).catch(() => { if (active) setLoaded(null) }).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [id, p, getProperty])
+  useEffect(() => {
+    if (!user || !p || user.role === 'admin' || String(p.owner_id) === String(user.id)) return undefined
+    const startedAt = performance.now()
+    let recordedSeconds = 0
+    const flush = () => {
+      const elapsed = Math.min(3600, Math.floor((performance.now() - startedAt) / 1000))
+      const durationSeconds = elapsed - recordedSeconds
+      if (durationSeconds >= 5) {
+        recordedSeconds = elapsed
+        recordPropertyView(p.id, durationSeconds)
+      }
+    }
+    window.addEventListener('pagehide', flush)
+    return () => {
+      window.removeEventListener('pagehide', flush)
+      flush()
+    }
+  }, [id, p?.id, p?.owner_id, user?.id, user?.role, recordPropertyView])
   useEffect(() => {
     if (!galleryOpen) { galleryOpenerRef.current?.focus(); return undefined }
     const images = p?.images?.length ? p.images : []

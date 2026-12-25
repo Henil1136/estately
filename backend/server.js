@@ -15,6 +15,7 @@ import contactRoutes from './routes/contact.js'
 import savedSearchRoutes from './routes/savedSearches.js'
 import notificationRoutes from './routes/notifications.js'
 import aiFinderRoutes from './routes/aiFinder.js'
+import recommendationRoutes from './routes/recommendations.js'
 import { notFound, errorHandler } from './middleware/error.js'
 
 const app = express()
@@ -35,6 +36,7 @@ app.use('/api/contact', contactRoutes)
 app.use('/api/saved-searches', savedSearchRoutes)
 app.use('/api/notifications', notificationRoutes)
 app.use('/api/ai', aiFinderRoutes)
+app.use('/api/recommendations', recommendationRoutes)
 app.use(notFound)
 app.use(errorHandler)
 

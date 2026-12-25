@@ -105,6 +105,19 @@ export async function initDb() {
       name TEXT NOT NULL, criteria JSONB NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
     CREATE INDEX IF NOT EXISTS saved_searches_user_idx ON saved_searches(user_id, created_at DESC);
+    CREATE TABLE IF NOT EXISTS recommendation_searches (
+      id BIGSERIAL PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      criteria JSONB NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS recommendation_searches_user_idx ON recommendation_searches(user_id, created_at DESC);
+    CREATE TABLE IF NOT EXISTS property_view_events (
+      id BIGSERIAL PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      property_id BIGINT NOT NULL REFERENCES properties(id) ON DELETE CASCADE,
+      duration_seconds INTEGER NOT NULL CHECK (duration_seconds BETWEEN 5 AND 3600),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS property_view_events_user_idx ON property_view_events(user_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS property_view_events_property_idx ON property_view_events(property_id, created_at DESC);
     CREATE TABLE IF NOT EXISTS notifications (
       id BIGSERIAL PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       saved_search_id BIGINT NOT NULL REFERENCES saved_searches(id) ON DELETE CASCADE,

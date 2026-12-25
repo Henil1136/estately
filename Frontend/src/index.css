@@ -26,6 +26,7 @@
 .dark body { background-color: #171817; color: #e7e7e4; }
 .dark h1, .dark h2, .dark h3 { color: #f1f4f1; }
 .dark .properties-page, .dark .ai-finder-page, .dark .submit-page, .dark .settings-page, .dark .property-detail-page, .dark .dashboard-page { background: linear-gradient(180deg, #1c1d1b 0%, #171817 42%, #171817 100%) !important; }
+.dark .for-you-page { background: linear-gradient(180deg, #1c1d1b 0%, #171817 45%, #171817 100%) !important; }
 .dark .auth-page, .dark .contact-page { background: radial-gradient(ellipse at 12% 0%, rgba(184, 135, 70, .09), transparent 48%), linear-gradient(145deg, #1c1d1b, #171817) !important; }
 .dark .properties-page section[aria-label="Property search filters"], .dark .submit-page > .container-x > header { background: linear-gradient(135deg, #232421, #282925 58%, #2c2923) !important; }
 .dark .dashboard-page [class*="bg-gradient-to-br"] { background: linear-gradient(135deg, #242522, #292a26 58%, #302d27) !important; }

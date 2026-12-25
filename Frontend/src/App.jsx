@@ -13,6 +13,7 @@ import Contact from './pages/Contact'
 import AdminDashboard from './pages/AdminDashboard'
 import CompareProperties from './pages/CompareProperties'
 import AIFinder from './pages/AIFinder'
+import ForYou from './pages/ForYou'
 import Settings from './pages/Settings'
 
 export default function App() {
@@ -31,6 +32,7 @@ export default function App() {
           <Route path="/properties/:id" element={<PropertyDetail />} />
           <Route path="/compare" element={<CompareProperties />} />
           <Route path="/ai-finder" element={<AIFinder />} />
+          <Route path="/for-you" element={<ForYou />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/login" element={<Auth mode="login" />} />
           <Route path="/register" element={<Auth mode="register" />} />
